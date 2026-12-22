@@ -179,7 +179,7 @@ $('flevel').insertAdjacentHTML('beforeend',[4,3,2,1].map(l=>`<label class="chk">
 /* map */
 const map=L.map('map',{zoomControl:true}).setView([16.35,107.55],10);
 L.control.scale({imperial:false}).addTo(map);
-const osm=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap, © CARTO'});
+const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});
 const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Ảnh vệ tinh © Esri'});
 let tileOk=false;
 const onLoad=()=>{tileOk=true;$('tilenote').style.display='none'};
@@ -263,7 +263,7 @@ const detail=p=>{
  </div></div>`;
  if(mini){mini.remove();mini=null}
  mini=L.map('mini',{zoomControl:false,attributionControl:false}).setView([p.lat,p.lng],15);
- L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd'}).addTo(mini);
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(mini);
  L.marker([p.lat,p.lng],{icon:L.divIcon({html:pie([p]),className:'',iconSize:[40,40],iconAnchor:[20,20]})}).addTo(mini);
  try{if(window.QRCode)new QRCode($('qr'),{text:url,width:110,height:110,correctLevel:QRCode.CorrectLevel.M})}catch(err){$('qr').textContent='QR'}
 };
