@@ -180,7 +180,7 @@ $('flevel').insertAdjacentHTML('beforeend',[4,3,2,1].map(l=>`<label class="chk">
 const map=L.map('map',{zoomControl:true}).setView([16.35,107.55],10);
 L.control.scale({imperial:false}).addTo(map);
 const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});
-const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Ảnh vệ tinh © Esri'});
+const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:17,attribution:'Ảnh vệ tinh © Esri'});
 let tileOk=false;
 const onLoad=()=>{tileOk=true;$('tilenote').style.display='none'};
 osm.on('tileload',onLoad);sat.on('tileload',onLoad);
