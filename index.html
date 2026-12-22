@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WebGIS tai biến Huế</title>
-<meta name="robots" content="noindex">
+<meta name="claude:search" content="Bản mẫu WebGIS quản lý điểm tai biến địa chất (sạt lở, nứt đất, đá đổ, xói lở) cho một thành phố có vùng núi. Người dùng lọc điểm theo loại và cấp nguy cơ, bấm điểm để xem hộp thông tin với các nút Chi tiết, Chỉ đường, Phóng tới, và mở trang chi tiết có lịch sử sự kiện, ảnh theo đợt khảo sát, bản đồ nhỏ và mã QR. Giao diện bản đồ hai cột kiểu hệ thống quản lý thiên tai.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -24,23 +24,23 @@ button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid va
 </head>
 <body>
 <style>
-.app{display:grid;grid-template-rows:auto auto auto 1fr;height:100%}
-.warn{background:#ffe08a;color:#3b2416;padding:8px max(16px,3vw);font-size:15px;font-weight:600}
-header{background:var(--earth);color:#fff;padding:14px max(16px,3vw);display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
-header h1{font-size:clamp(22px,3.2vw,32px);font-weight:700}
-header p{margin:0;color:#e9cdb8;font-size:15px}
-.stats{background:var(--earth);color:#fff;padding:0 max(16px,3vw) 14px;display:flex;flex-wrap:wrap;gap:8px 28px;border-bottom:4px solid var(--acc)}
-.stat b{display:block;font-size:clamp(24px,3vw,32px);line-height:1.1}
-.stat span{font-size:13px;color:#e9cdb8}
+.app{display:grid;grid-template-rows:auto auto 1fr;height:100%}
+.warn{background:#ffd84d;color:#2a1d00;font-size:13px;padding:4px max(16px,3vw);line-height:1.35}
+header{background:var(--earth);color:#fff;padding:10px max(16px,3vw);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 28px;border-bottom:4px solid var(--acc)}
+header h1{font-size:clamp(20px,2.4vw,28px);font-weight:700}
+header p{margin:2px 0 0;color:#e9cdb8;font-size:14px}
+.stats{display:flex;flex-wrap:wrap;gap:6px 22px}
+.stat b{display:block;font-size:clamp(20px,2.2vw,26px);line-height:1.05}
+.stat span{font-size:13px;color:#e9cdb8;white-space:nowrap}
 .stat.hot b{color:#ffb38a}
 </style>
 <div class="app" id="app">
-<div class="warn" role="note">BẢN MẪU GIAO DIỆN – vị trí, cấp nguy cơ và số hộ chỉ để minh họa. Không dùng để cảnh báo, sơ tán hay ra quyết định.</div>
+<div class="warn">Bản mẫu giao diện – vị trí, cấp nguy cơ và số hộ chỉ để minh họa. Không dùng để cảnh báo, sơ tán hay ra quyết định.</div>
 <header>
-  <h1>WebGIS tai biến địa chất thành phố Huế</h1>
-  <p>Bản mẫu giao diện · Đề tài KH&amp;CN cấp Đại học Huế · Thí điểm chuyển giao: xã A Lưới 4</p>
+  <div><h1>WebGIS tai biến địa chất thành phố Huế</h1>
+  <p>Bản mẫu giao diện · Đề tài KH&amp;CN cấp Đại học Huế · Thí điểm chuyển giao: xã A Lưới 4</p></div>
+  <div class="stats" id="stats"></div>
 </header>
-<div class="stats" id="stats"></div>
 
 <style>
 main{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,1fr);min-height:0}
@@ -89,7 +89,7 @@ legend{font-weight:600;font-size:14px;margin-bottom:4px}
   </aside>
   <div class="mapwrap">
     <div id="map" role="application" aria-label="Bản đồ điểm tai biến"></div>
-    <div id="tilenote"><button id="tnx" aria-label="Đóng ghi chú" style="float:right;min-height:28px;padding:0 8px;margin:-2px -4px 4px 8px">×</button>Chưa tải được bản đồ nền. Hãy kiểm tra kết nối mạng rồi tải lại trang.</div>
+    <div id="tilenote"><button id="tnx" aria-label="Đóng ghi chú" style="float:right;min-height:28px;padding:0 8px;margin:-2px -4px 4px 8px">×</button>Bản nền không hiển thị trong khung xem của Claude vì khung này chặn ảnh từ máy chủ ngoài. Mở file HTML bằng trình duyệt trên máy, hoặc chạy trên máy chủ của đề tài, bản nền sẽ hiện đầy đủ.</div>
     <div class="bmsw" role="group" aria-label="Bản đồ nền">
       <button id="bm-osm" aria-pressed="true">Bản đồ</button>
       <button id="bm-sat" aria-pressed="false">Vệ tinh</button>
@@ -169,7 +169,7 @@ const $=id=>document.getElementById(id);
 
 /* stats */
 const hot=P.filter(p=>p.level>=3).length;
-$('stats').innerHTML=[[P.length,'điểm tai biến'],[hot,'điểm nguy cơ cao, rất cao',1],[P.reduce((s,p)=>s+p.hh,0),'hộ trong vùng ảnh hưởng'],[Object.keys(TYPES).length,'loại tai biến']]
+$('stats').innerHTML=[[P.length,'điểm tai biến'],[hot,'nguy cơ cao trở lên',1],[P.reduce((s,p)=>s+p.hh,0),'hộ bị ảnh hưởng'],[Object.keys(TYPES).length,'loại tai biến']]
  .map(([n,t,h])=>`<div class="stat${h?' hot':''}"><b>${n}</b><span>${t}</span></div>`).join('');
 
 /* filters */
@@ -177,16 +177,16 @@ $('ftype').insertAdjacentHTML('beforeend',Object.entries(TYPES).map(([k,v])=>`<l
 $('flevel').insertAdjacentHTML('beforeend',[4,3,2,1].map(l=>`<label class="chk"><input type="checkbox" id="l-${l}" data-l="${l}" checked><span class="dot" style="background:${LV[l][1]}"></span>${LV[l][0]}<span class="cnt">${P.filter(p=>p.level===l).length}</span></label>`).join(''));
 
 /* map */
-const map=L.map('map',{zoomControl:true,minZoom:9,maxBounds:[[15.6,106.7],[17.1,108.6]],maxBoundsViscosity:1}).setView([16.35,107.55],10);
+const map=L.map('map',{zoomControl:true}).setView([16.35,107.55],10);
 L.control.scale({imperial:false}).addTo(map);
-const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
+const osm=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap, © CARTO'});
 const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Ảnh vệ tinh © Esri'});
 let tileOk=false;
 const onLoad=()=>{tileOk=true;$('tilenote').style.display='none'};
 osm.on('tileload',onLoad);sat.on('tileload',onLoad);
 let noteClosed=false;const showNote=()=>{if(!tileOk&&!noteClosed)$('tilenote').style.display='block'};$('tnx').onclick=()=>{noteClosed=true;$('tilenote').style.display='none'};
 osm.on('tileerror',showNote);sat.on('tileerror',showNote);
-setTimeout(showNote,8000);
+setTimeout(showNote,2500);
 osm.addTo(map);
 const setBm=s=>{if(s==='sat'){map.removeLayer(osm);sat.addTo(map)}else{map.removeLayer(sat);osm.addTo(map)};$('bm-osm').setAttribute('aria-pressed',s!=='sat');$('bm-sat').setAttribute('aria-pressed',s==='sat')};
 $('bm-osm').onclick=()=>setBm('osm');$('bm-sat').onclick=()=>setBm('sat');
@@ -197,13 +197,13 @@ const pie=(items)=>{
  const segs=items.map(p=>{const x1=c+r*Math.cos(a),y1=c+r*Math.sin(a);a+=step;const x2=c+r*Math.cos(a),y2=c+r*Math.sin(a);return `<path d="M${c},${c} L${x1.toFixed(2)},${y1.toFixed(2)} A${r},${r} 0 ${step>Math.PI?1:0} 1 ${x2.toFixed(2)},${y2.toFixed(2)} Z" fill="${LV[p.level][2]}"/>`}).join('');
  return `<svg width="40" height="40" viewBox="0 0 40 40">${segs}<circle cx="20" cy="20" r="${r}" fill="none" stroke="#fff" stroke-width="3"/><text x="20" y="24.5" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" stroke="#0006" stroke-width="2" paint-order="stroke">${items.length}</text></svg>`;
 };
-const popHtml=items=>items.map(p=>`<div class="pp"><div class="note">${esc(p.id)}${p.demo?' · điểm mẫu':' · vị trí minh họa'}</div><h3>${esc(p.name)}</h3>
+const popHtml=items=>items.map(p=>`<div class="pp"><div class="note">${esc(p.id)}${p.demo?' · điểm mẫu':''}</div><h3>${esc(p.name)}</h3>
  <div class="row"><span>Địa bàn</span><b>${esc(p.area)}</b></div>
  <div class="row"><span>Loại</span><b>${esc(TYPES[p.type])}</b></div>
  <div class="row"><span>Cấp nguy cơ</span><b style="color:${LV[p.level][2]}">${LV[p.level][0]}</b></div>
  <div class="row"><span>Hộ ảnh hưởng</span><b>${p.hh}</b></div>
  <div class="row"><span>Cập nhật</span><b>${esc(p.upd)}</b></div>
- <div class="act"><button class="pri" data-go="${hashOf(p.id)}">Chi tiết</button><button data-zoom="${hashOf(p.id)}">Phóng tới</button></div></div>`).join('');
+ <div class="act"><button class="pri" data-go="${hashOf(p.id)}">Chi tiết</button><a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}" target="_blank" rel="noopener">Chỉ đường</a><button data-zoom="${hashOf(p.id)}">Phóng tới</button></div></div>`).join('');
 const layer=L.layerGroup().addTo(map);
 const markers={};
 const visible=()=>{
@@ -238,7 +238,7 @@ map.fitBounds(P.map(p=>[p.lat,p.lng]),{padding:[40,40]});
 /* detail */
 let mini=null;
 const detail=p=>{
- const url=location.href.split('#')[0]+'#'+hashOf(p.id);
+ const url='https://huenaturalhazards.edu.vn/#'+hashOf(p.id);
  $('detail').innerHTML=`<div class="dhead"><div><div class="code">${esc(p.id)}${p.demo?' · điểm mẫu':''}</div><h2>${esc(p.name)}</h2>
   <div class="badges"><span class="badge" style="background:${LV[p.level][2]}">Nguy cơ ${LV[p.level][0].toLowerCase()}</span><span class="badge" style="background:var(--earth)">${esc(TYPES[p.type])}</span></div></div>
   <div class="acts"><button id="back">← Về bản đồ</button><button data-zoom="${hashOf(p.id)}">Phóng tới trên bản đồ</button></div></div>
@@ -258,12 +258,12 @@ const detail=p=>{
   <section><h3>Ảnh theo đợt khảo sát</h3><div class="photos">${p.ph.map(([d,t])=>`<div class="ph"><span class="note">Chờ tải ảnh lên</span><b>${esc(t)}</b><span>${esc(d)}</span></div>`).join('')}</div></section>
  </div><div class="side">
   <div id="mini" aria-label="Bản đồ vị trí"></div>
-  <div class="qrbox"><div id="qr"></div><div><b>Mã QR của điểm</b><p class="note" style="margin:4px 0 8px">Quét để mở trang này. Chưa dùng để dán ngoài thực địa vì địa chỉ có thể thay đổi.</p><button id="copy" data-u="${esc(url)}">Sao chép liên kết</button></div></div>
-  <p class="note">Nút chỉ đường sẽ bật khi có tọa độ GPS thực địa.</p>
+  <div class="qrbox"><div id="qr"></div><div><b>Mã QR của điểm</b><p class="note" style="margin:4px 0 8px">Dán tại cọc, biển đánh dấu ngoài thực địa; quét để mở trang này. Đường dẫn dùng tên miền dự kiến của đề tài.</p><button id="copy" data-u="${esc(url)}">Sao chép liên kết</button></div></div>
+  <a class="btn pri" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}" target="_blank" rel="noopener">Chỉ đường đến điểm</a>
  </div></div>`;
  if(mini){mini.remove();mini=null}
  mini=L.map('mini',{zoomControl:false,attributionControl:false}).setView([p.lat,p.lng],15);
- L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(mini);
+ L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd'}).addTo(mini);
  L.marker([p.lat,p.lng],{icon:L.divIcon({html:pie([p]),className:'',iconSize:[40,40],iconAnchor:[20,20]})}).addTo(mini);
  try{if(window.QRCode)new QRCode($('qr'),{text:url,width:110,height:110,correctLevel:QRCode.CorrectLevel.M})}catch(err){$('qr').textContent='QR'}
 };
@@ -274,6 +274,7 @@ const route=()=>{
 };
 addEventListener('hashchange',route);route();
 
+addEventListener('claude:export',e=>e.detail.setRows('#list',P.map(p=>({'Mã điểm':p.id,'Tên':p.name,'Loại':TYPES[p.type],'Cấp nguy cơ':LV[p.level][0],'Hộ ảnh hưởng':p.hh,'Vĩ độ':p.lat,'Kinh độ':p.lng,'Địa bàn':p.area,'Cập nhật':p.upd,'Điểm mẫu':p.demo?'Có':'Không'}))));
 }
 </script>
 </body>
