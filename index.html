@@ -192,7 +192,7 @@ $('flevel').insertAdjacentHTML('beforeend',[4,3,2,1,0].map(l=>`<label class="chk
 /* map */
 const map=L.map('map',{zoomControl:true}).setView([16.35,107.55],10);
 L.control.scale({imperial:false}).addTo(map);
-const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});
+const osm=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:17,attribution:'Bản đồ nền © Esri, OpenStreetMap'});
 const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:17,attribution:'Ảnh vệ tinh © Esri'});
 let tileOk=false;
 const onLoad=()=>{tileOk=true;$('tilenote').style.display='none'};
@@ -286,7 +286,7 @@ const detail=p=>{
  </div></div>`;
  if(mini){mini.remove();mini=null}
  mini=L.map('mini',{zoomControl:false,attributionControl:false}).setView([p.lat,p.lng],15);
- L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(mini);
+ L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:17}).addTo(mini);
  L.marker([p.lat,p.lng],{icon:L.divIcon({html:pie([p]),className:'',iconSize:[40,40],iconAnchor:[20,20]})}).addTo(mini);
  try{if(window.QRCode)new QRCode($('qr'),{text:url,width:110,height:110,correctLevel:QRCode.CorrectLevel.M})}catch(err){$('qr').textContent='QR'}
 };
