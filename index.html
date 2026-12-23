@@ -35,7 +35,7 @@ header p{margin:2px 0 0;color:#e9cdb8;font-size:14px}
 .stat.hot b{color:#ffb38a}
 </style>
 <div class="app" id="app">
-<div class="warn">Bản mẫu giao diện – vị trí, cấp nguy cơ và số hộ chỉ để minh họa. Không dùng để cảnh báo, sơ tán hay ra quyết định.</div>
+<div class="warn"><b>Công cụ hỗ trợ ra quyết định, không thay thế bản tin cảnh báo chính thức của cơ quan có thẩm quyền.</b> Theo dõi tin chính thức của Ban Chỉ huy Phòng chống thiên tai và Tìm kiếm cứu nạn thành phố Huế và Đài Khí tượng Thủy văn. Đây là bản mẫu: vị trí, cấp nguy cơ và số hộ chỉ để minh họa.</div>
 <header>
   <div><h1>WebGIS tai biến địa chất thành phố Huế</h1>
   <p>Bản mẫu giao diện · Đề tài KH&amp;CN cấp Đại học Huế · Thí điểm chuyển giao: xã A Lưới 4</p></div>
@@ -95,6 +95,7 @@ legend{font-weight:600;font-size:14px;margin-bottom:4px}
       <div id="rout" class="rout"></div>
       <p class="note" style="margin:4px 0 0">Ngưỡng R = 37,5·n + 217,5 mm (Bảng 4.4, báo cáo 2022). Nhập lượng mưa để thử chức năng cảnh báo; vùng nghiên cứu trên bản đồ đổi màu khi vượt ngưỡng.</p>
     </fieldset>
+    <p class="note" style="margin:0;padding:8px 10px;border:1px solid var(--line);border-radius:8px"><b>Lớp hiện có: kiểm kê (đã quan sát).</b> Chưa có bản đồ nhạy cảm, nguy cơ (sản phẩm mô hình); khi có sẽ hiển thị ở lớp riêng, ký hiệu khác, kèm mã mô hình.</p>
     <div id="list"></div>
     <p class="sample">Lớp kế thừa: 12 khối trượt và 10 điểm khảo sát trích từ Báo cáo tổng kết đề tài A Lin – Rào Trăng (2022); tọa độ chuyển từ VN-2000 sang WGS84. Báo cáo ghi nhận tổng cộng 276 khối trượt, bộ đầy đủ chờ file GIS gốc. Điểm ALuoi4.TL001 theo phóng sự TTXVN 14/12/2026 (vị trí minh họa); các điểm còn lại là điểm mẫu.</p>
   </aside>
@@ -144,8 +145,9 @@ table.info td{padding:7px 0;border-bottom:1px solid var(--line)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 {
-const TYPES={truot:'Trượt lở sườn',nut:'Nứt đất',dado:'Đá đổ, lăn',xoi:'Xói lở bờ sông, suối'};
-const LV={0:['Chưa phân cấp','#8a8178','#8a8178'],4:['Rất cao','var(--l4)','#d7261e'],3:['Cao','var(--l3)','#f08a24'],2:['Trung bình','var(--l2)','#e2b93b'],1:['Thấp','var(--l1)','#5b8fb9']};
+const TYPES={truot:'Trượt lở đất',nut:'Nứt đất (dấu hiệu trượt)',dado:'Lở đá, đá lăn',xoi:'Xói lở bờ sông, suối'};
+const PREF={truot:'TLD',nut:'TLD',dado:'LDA',xoi:'XLS'};
+const LV={0:['Chưa phân cấp','#8a8178','#8a8178'],5:['Đặc biệt cao','#8b0f3a','#8b0f3a'],4:['Rất cao','var(--l4)','#d7261e'],3:['Cao','var(--l3)','#f08a24'],2:['Trung bình','var(--l2)','#e2b93b'],1:['Thấp','var(--l1)','#5b8fb9']};
 const P=[
  {id:'ALuoi4.TL001',area:'Xã A Lưới 4',name:'Sườn đồi sạt lở sát khu dân cư',type:'truot',level:4,lat:16.1182,lng:107.3615,demo:false,hh:200,thon:'Thôn chưa xác định – chờ khảo sát',upd:'14/12/2026',
   desc:'Chân sườn đồi có vết nứt, một khối bê tông đã trượt xuống. Theo phóng sự, có lần khối trượt bị một cây mít chặn lại, người dân kịp chạy thoát.',
@@ -174,6 +176,8 @@ const ALIN=[{"id": "ALin22.ST118", "area": "Phường Phong Điền (A Lin – R
 P.push(...ALIN);
 const SRC={bao:'Báo chí, khảo sát nhanh',alin:'Kế thừa: đề tài A Lin – Rào Trăng 2022',mau:'Điểm mẫu (minh họa)'};
 const srcOf=p=>p.src22?'alin':p.demo?'mau':'bao';
+const TIN={bao:'Thấp (báo chí, chưa kiểm chứng thực địa)',alin:'Cao (đo vẽ, khảo sát thực địa 2021–2022)',mau:'Điểm mẫu, không có giá trị'};
+{const cnt={};P.forEach(p=>{const k=PREF[p.type];cnt[k]=(cnt[k]||0)+1;p.ref=p.id.replace(/^ALin22\./,'').replace(/_/g,'-');p.id=`${k}-HUE-${String(cnt[k]).padStart(4,'0')}`;});}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hashOf=id=>id.replace(/\./g,'-');
 const byHash=h=>P.find(p=>hashOf(p.id)===h);
@@ -187,7 +191,7 @@ $('stats').innerHTML=[[P.length,'điểm tai biến'],[hot,'nguy cơ cao trở l
 /* filters */
 $('ftype').insertAdjacentHTML('beforeend',Object.entries(TYPES).map(([k,v])=>`<label class="chk"><input type="checkbox" id="t-${k}" data-t="${k}" checked>${v}<span class="cnt">${P.filter(p=>p.type===k).length}</span></label>`).join(''));
 $('fsrc').insertAdjacentHTML('beforeend',Object.entries(SRC).map(([k,v])=>`<label class="chk"><input type="checkbox" id="s-${k}" data-s="${k}" checked>${v}<span class="cnt">${P.filter(p=>srcOf(p)===k).length}</span></label>`).join(''));
-$('flevel').insertAdjacentHTML('beforeend',[4,3,2,1,0].map(l=>`<label class="chk"><input type="checkbox" id="l-${l}" data-l="${l}" checked><span class="dot" style="background:${LV[l][1]}"></span>${LV[l][0]}<span class="cnt">${P.filter(p=>p.level===l).length}</span></label>`).join(''));
+$('flevel').insertAdjacentHTML('beforeend',[5,4,3,2,1,0].map(l=>`<label class="chk"><input type="checkbox" id="l-${l}" data-l="${l}" checked><span class="dot" style="background:${LV[l][1]}"></span>${LV[l][0]}<span class="cnt">${P.filter(p=>p.level===l).length}</span></label>`).join(''));
 
 /* map */
 const map=L.map('map',{zoomControl:true}).setView([16.35,107.55],10);
@@ -216,6 +220,7 @@ const popHtml=items=>items.map(p=>`<div class="pp"><div class="note">${esc(p.id)
  <div class="row"><span>Cấp nguy cơ</span><b style="color:${LV[p.level][2]}">${LV[p.level][0]}</b></div>
  <div class="row"><span>Hộ ảnh hưởng</span><b>${p.hh==null?'Chưa có số liệu':p.hh}</b></div>
  <div class="row"><span>Nguồn</span><b>${SRC[srcOf(p)].replace(/ \(minh họa\)/,'')}</b></div>
+ <div class="row"><span>Độ tin cậy</span><b>${TIN[srcOf(p)].split(' (')[0]}</b></div>
  <div class="row"><span>Cập nhật</span><b>${esc(p.upd)}</b></div>
  <div class="act"><button class="pri" data-go="${hashOf(p.id)}">Chi tiết</button><a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}" target="_blank" rel="noopener">Chỉ đường</a><button data-zoom="${hashOf(p.id)}">Phóng tới</button></div></div>`).join('');
 const layer=L.layerGroup().addTo(map);
@@ -225,7 +230,7 @@ const visible=()=>{
  const ts=[...document.querySelectorAll('[data-t]')].filter(e=>e.checked).map(e=>e.dataset.t);
  const ls=[...document.querySelectorAll('[data-l]')].filter(e=>e.checked).map(e=>+e.dataset.l);
  const ss=[...document.querySelectorAll('[data-s]')].filter(e=>e.checked).map(e=>e.dataset.s);
- return P.filter(p=>ss.includes(srcOf(p))&&ts.includes(p.type)&&ls.includes(p.level)&&(!q||(p.id+' '+p.name+' '+p.area+' '+p.thon).toLowerCase().includes(q)));
+ return P.filter(p=>ss.includes(srcOf(p))&&ts.includes(p.type)&&ls.includes(p.level)&&(!q||(p.id+' '+p.ref+' '+p.name+' '+p.area+' '+p.thon).toLowerCase().includes(q)));
 };
 const draw=()=>{
  layer.clearLayers();
@@ -267,6 +272,8 @@ const detail=p=>{
  <div class="dgrid"><div>
   <section><h3>Thông tin chung</h3><table class="info">
    <tr><th>Mã điểm</th><td>${esc(p.id)}</td></tr>
+   <tr><th>Số hiệu gốc</th><td>${esc(p.ref)}</td></tr>
+   <tr><th>Độ tin cậy</th><td>${esc(TIN[srcOf(p)])}</td></tr>
    <tr><th>Địa bàn</th><td>${esc(p.area)}, thành phố Huế · ${esc(p.thon)}</td></tr>
    <tr><th>Tọa độ (WGS84)</th><td>${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}<div class="note">${p.src22?'Chuyển từ tọa độ gốc trong báo cáo sang WGS84.':'Vị trí minh họa, sẽ thay bằng tọa độ GPS thực địa.'}</div></td></tr>
    ${p.orig?`<tr><th>Tọa độ gốc</th><td>${esc(p.orig)}</td></tr>`:''}
@@ -297,7 +304,7 @@ const route=()=>{
 };
 addEventListener('hashchange',route);route();
 
-addEventListener('claude:export',e=>e.detail.setRows('#list',P.map(p=>({'Mã điểm':p.id,'Tên':p.name,'Loại':TYPES[p.type],'Cấp nguy cơ':LV[p.level][0],'Hộ ảnh hưởng':p.hh,'Vĩ độ':p.lat,'Kinh độ':p.lng,'Địa bàn':p.area,'Nguồn':SRC[srcOf(p)],'Cập nhật':p.upd,'Điểm mẫu':p.demo?'Có':'Không'}))));
+addEventListener('claude:export',e=>e.detail.setRows('#list',P.map(p=>({'Mã điểm':p.id,'Số hiệu gốc':p.ref,'Độ tin cậy':TIN[srcOf(p)],'Tên':p.name,'Loại':TYPES[p.type],'Cấp nguy cơ':LV[p.level][0],'Hộ ảnh hưởng':p.hh,'Vĩ độ':p.lat,'Kinh độ':p.lng,'Địa bàn':p.area,'Nguồn':SRC[srcOf(p)],'Cập nhật':p.upd,'Điểm mẫu':p.demo?'Có':'Không'}))));
 }
 </script>
 </body>
