@@ -65,13 +65,29 @@ legend{font-weight:600;font-size:14px;margin-bottom:4px}
 .bmsw button{border-radius:0;border:0;min-height:40px}
 .bmsw button[aria-pressed=true]{background:var(--clay);color:#fff}
 #tilenote{position:absolute;right:12px;top:12px;z-index:400;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--mute);display:none;max-width:min(380px,calc(100% - 24px))}
-.leaflet-popup-content{font:14px/1.45 "Be Vietnam Pro",system-ui,sans-serif;margin:12px 14px;min-width:220px}
+.leaflet-popup-content{font:14px/1.45 "Be Vietnam Pro",system-ui,sans-serif;margin:12px 14px;min-width:260px}
 .pp h3{font-size:16px;margin:2px 0 6px}
 .pp .row{display:flex;justify-content:space-between;gap:10px;font-size:13px;border-top:1px solid #0001;padding:3px 0}
 .pp .act{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .pp .act button,.pp .act a{min-height:36px;padding:0 10px;font-size:13px}
 .pp + .pp{margin-top:12px;padding-top:10px;border-top:2px solid #0002}
 .sample{font-size:13px;color:var(--mute);margin:0}
+.tabs{display:flex;gap:4px;margin:4px 0 6px;border-bottom:1px solid #0002}
+.tabs button{min-height:34px;padding:0 10px;font-size:13px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none}
+.tabs button[aria-selected=true]{border-bottom-color:var(--clay);font-weight:600}
+.gal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
+.th{flex:0 0 150px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:stretch;padding:0;min-height:0;border-radius:8px;overflow:hidden;text-align:left;gap:0}
+.th img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#ddd}
+.th span{font-size:12px;padding:4px 6px;line-height:1.3}
+.noph{font-size:13px;color:var(--mute);padding:6px 0;line-height:1.45}
+.dgrid .gal{margin-bottom:12px}.dgrid .th{flex-basis:220px}
+#lb{position:fixed;inset:0;z-index:2000;background:#000d;display:flex;align-items:center;justify-content:center}
+#lb[hidden]{display:none}
+#lb figure{margin:0;max-width:92vw;text-align:center;color:#fff}
+#lb img{max-width:92vw;max-height:80vh;object-fit:contain}
+#lb figcaption{font-size:14px;margin-top:8px}
+#lb button{position:absolute;background:#fff2;color:#fff;border:0;font-size:28px;min-width:48px}
+#lbp{left:12px;top:50%}#lbn{right:12px;top:50%}#lbx{right:12px;top:12px}
 .rain .rrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0}
 .rain input{width:96px;min-height:40px;font:inherit;font-size:16px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 .rout{margin-top:6px;padding:8px 10px;border-radius:8px;font-size:14px;font-weight:600}
@@ -139,6 +155,7 @@ table.info td{padding:7px 0;border-bottom:1px solid var(--line)}
 @media(max-width:760px){.dgrid{grid-template-columns:minmax(0,1fr)}}
 </style>
 <div id="detail" aria-live="polite"></div>
+<div id="lb" hidden role="dialog" aria-label="Ảnh hiện trường"><figure><img id="lbi" alt=""><figcaption id="lbc"></figcaption></figure><button id="lbp" aria-label="Ảnh trước">‹</button><button id="lbn" aria-label="Ảnh sau">›</button><button id="lbx" aria-label="Đóng">×</button></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -214,14 +231,21 @@ const pie=(items)=>{
  const segs=items.map(p=>{const x1=c+r*Math.cos(a),y1=c+r*Math.sin(a);a+=step;const x2=c+r*Math.cos(a),y2=c+r*Math.sin(a);return `<path d="M${c},${c} L${x1.toFixed(2)},${y1.toFixed(2)} A${r},${r} 0 ${step>Math.PI?1:0} 1 ${x2.toFixed(2)},${y2.toFixed(2)} Z" fill="${LV[p.level][2]}"/>`}).join('');
  return `<svg width="40" height="40" viewBox="0 0 40 40">${segs}<circle cx="20" cy="20" r="${r}" fill="none" stroke="#fff" stroke-width="3"/><text x="20" y="24.5" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" stroke="#0006" stroke-width="2" paint-order="stroke">${items.length}</text></svg>`;
 };
+let PH={};
+const phOf=p=>PH[p.id]||[];
+const gal=p=>{const a=phOf(p);return a.length?`<div class="gal">${a.map((x,i)=>`<button class="th" data-lb="${esc(p.id)}" data-i="${i}" aria-label="Xem ảnh ${i+1}"><img src="anh/${esc(x.f)}" alt="${esc(x.cap||'')}" loading="lazy"><span>${esc(x.cap||'')}${x.date?' · '+esc(x.date):''}</span></button>`).join('')}</div>`
+ :`<div class="noph"><b>Chưa có ảnh hiện trường.</b><br>Các đợt chụp: ${p.ph.map(([d,t])=>esc(d)+' – '+esc(t)).join('; ')}.</div>`};
 const popHtml=items=>items.map(p=>`<div class="pp"><div class="note">${esc(p.id)}${p.demo?' · điểm mẫu':''}</div><h3>${esc(p.name)}</h3>
+ <div class="tabs" role="tablist"><button role="tab" data-tab="i" aria-selected="true">Thông tin</button><button role="tab" data-tab="a" aria-selected="false">Ảnh hiện trường · ${phOf(p).length}</button></div>
+ <div class="pane" data-pane="i">
  <div class="row"><span>Địa bàn</span><b>${esc(p.area)}</b></div>
  <div class="row"><span>Loại</span><b>${esc(TYPES[p.type])}</b></div>
  <div class="row"><span>Cấp nguy cơ</span><b style="color:${LV[p.level][2]}">${LV[p.level][0]}</b></div>
  <div class="row"><span>Hộ ảnh hưởng</span><b>${p.hh==null?'Chưa có số liệu':p.hh}</b></div>
  <div class="row"><span>Nguồn</span><b>${SRC[srcOf(p)].replace(/ \(minh họa\)/,'')}</b></div>
  <div class="row"><span>Độ tin cậy</span><b>${TIN[srcOf(p)].split(' (')[0]}</b></div>
- <div class="row"><span>Cập nhật</span><b>${esc(p.upd)}</b></div>
+ <div class="row"><span>Cập nhật</span><b>${esc(p.upd)}</b></div></div>
+ <div class="pane" data-pane="a" hidden>${gal(p)}</div>
  <div class="act"><button class="pri" data-go="${hashOf(p.id)}">Chi tiết</button><a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}" target="_blank" rel="noopener">Chỉ đường</a><button data-zoom="${hashOf(p.id)}">Phóng tới</button></div></div>`).join('');
 const layer=L.layerGroup().addTo(map);
 const markers={};
@@ -237,7 +261,7 @@ const draw=()=>{
  const vis=visible(),groups={};
  vis.forEach(p=>{const k=p.lat.toFixed(4)+','+p.lng.toFixed(4);(groups[k]=groups[k]||[]).push(p)});
  Object.values(groups).forEach(g=>{
-  const m=L.marker([g[0].lat,g[0].lng],{icon:L.divIcon({html:pie(g),className:'',iconSize:[40,40],iconAnchor:[20,20],popupAnchor:[0,-14]}),title:g.map(p=>p.id).join(', '),keyboard:true}).bindPopup(popHtml(g),{maxWidth:300});
+  const m=L.marker([g[0].lat,g[0].lng],{icon:L.divIcon({html:pie(g),className:'',iconSize:[40,40],iconAnchor:[20,20],popupAnchor:[0,-14]}),title:g.map(p=>p.id).join(', '),keyboard:true}).bindPopup(popHtml(g),{maxWidth:330,minWidth:300});
   g.forEach(p=>markers[p.id]=m);layer.addLayer(m);
  });
  $('list').innerHTML=vis.length?vis.map(p=>`<button class="card" data-pick="${esc(p.id)}"><div class="code">${esc(p.id)}</div><div class="nm">${esc(p.name)}</div><div class="meta"><span class="dot" style="background:${LV[p.level][1]}"></span>${LV[p.level][0]} · ${esc(TYPES[p.type])} · ${esc(p.area)}${p.demo?'<span class="demo">mẫu</span>':''}</div></button>`).join(''):'<p class="note">Không có điểm nào khớp bộ lọc.</p>';
@@ -247,11 +271,22 @@ $('q').addEventListener('input',draw);
 const zoomTo=p=>{location.hash='';map.setView([p.lat,p.lng],17);setTimeout(()=>markers[p.id]&&markers[p.id].openPopup(),250)};
 document.addEventListener('click',e=>{
  const pick=e.target.closest('[data-pick]');if(pick){const p=P.find(x=>x.id===pick.dataset.pick);if(p){map.setView([p.lat,p.lng],16);markers[p.id]&&markers[p.id].openPopup();if(innerWidth<=760)document.querySelector('.mapwrap').scrollIntoView({behavior:'smooth'})}return}
+ const tb=e.target.closest('[data-tab]');if(tb){const pp=tb.closest('.pp');pp.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b===tb));pp.querySelectorAll('[data-pane]').forEach(x=>x.hidden=x.dataset.pane!==tb.dataset.tab);return}
+ const lb=e.target.closest('[data-lb]');if(lb){openLb(lb.dataset.lb,+lb.dataset.i);return}
+ if(e.target.closest('#lbx')||e.target.id==='lb'){closeLb();return}
+ if(e.target.closest('#lbp')){stepLb(-1);return} if(e.target.closest('#lbn')){stepLb(1);return}
  const go=e.target.closest('[data-go]');if(go){location.hash=go.dataset.go;return}
  const z=e.target.closest('[data-zoom]');if(z){const p=byHash(z.dataset.zoom);if(p)zoomTo(p);return}
  if(e.target.closest('#back')){location.hash='';return}
  const cp=e.target.closest('#copy');if(cp){navigator.clipboard?.writeText(cp.dataset.u).then(()=>{cp.textContent='Đã sao chép'},()=>{cp.textContent='Không sao chép được'})}
 });
+let lbS=null;
+const showLb=()=>{const a=PH[lbS.id],x=a[lbS.i];$('lbi').src='anh/'+x.f;$('lbi').alt=x.cap||'';$('lbc').textContent=`${lbS.id} · ${x.cap||''}${x.date?' · '+x.date:''} (${lbS.i+1}/${a.length})`};
+const openLb=(id,i)=>{lbS={id,i};showLb();$('lb').hidden=false;$('lbx').focus()};
+const closeLb=()=>{$('lb').hidden=true;lbS=null};
+const stepLb=d=>{if(!lbS)return;const n=PH[lbS.id].length;lbS.i=(lbS.i+d+n)%n;showLb()};
+addEventListener('keydown',e=>{if(!lbS)return;if(e.key==='Escape')closeLb();if(e.key==='ArrowLeft')stepLb(-1);if(e.key==='ArrowRight')stepLb(1)});
+fetch('anh.json').then(r=>r.ok?r.json():{}).then(j=>{PH=j||{};draw();if(location.hash)route()}).catch(()=>{});
 draw();
 map.fitBounds(P.map(p=>[p.lat,p.lng]),{padding:[40,40]});
 const study=L.rectangle([[16.36417,107.15611],[16.47917,107.39861]],{color:'#6b4a2e',weight:2,dashArray:'6 6',fillOpacity:0.04,interactive:true}).bindTooltip('Vùng nghiên cứu đề tài A Lin – Rào Trăng (2022), 332,83 km²',{sticky:true}).addTo(map);
@@ -285,7 +320,7 @@ const detail=p=>{
   <section><h3>Hiện trạng</h3><p>${esc(p.status)}</p></section>
   <section><h3>Biện pháp</h3><p>${esc(p.measures)}</p></section>
   <section><h3>Lịch sử sự kiện</h3><ol class="tl">${p.ev.map(([d,t])=>`<li><time>${esc(d)}</time>${esc(t)}</li>`).join('')}</ol></section>
-  <section><h3>Ảnh theo đợt khảo sát</h3><div class="photos">${p.ph.map(([d,t])=>`<div class="ph"><span class="note">Chờ tải ảnh lên</span><b>${esc(t)}</b><span>${esc(d)}</span></div>`).join('')}</div></section>
+  <section><h3>Ảnh hiện trường</h3>${phOf(p).length?gal(p):''}<div class="photos">${p.ph.map(([d,t])=>`<div class="ph"><span class="note">Đợt chụp</span><b>${esc(t)}</b><span>${esc(d)}</span></div>`).join('')}</div></section>
  </div><div class="side">
   <div id="mini" aria-label="Bản đồ vị trí"></div>
   <div class="qrbox"><div id="qr"></div><div><b>Mã QR của điểm</b><p class="note" style="margin:4px 0 8px">Dán tại cọc, biển đánh dấu ngoài thực địa; quét để mở trang này. Đường dẫn dùng tên miền dự kiến của đề tài.</p><button id="copy" data-u="${esc(url)}">Sao chép liên kết</button></div></div>
