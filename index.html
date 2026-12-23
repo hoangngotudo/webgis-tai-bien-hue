@@ -199,7 +199,7 @@ const NEWS=[
  {id:'TIN-2026-004',type:'truot',kind:'nguy_co',name:'Khu vực Tru Pỉ, thôn Hồng Thủy 1',area:'Xã A Lưới 1',thon:'Thôn Hồng Thủy 1',date:'Rà soát 12/2026',lat:16.3300,lng:107.1400,r:3000,hh:83,
   sum:'Khu vực nguy hiểm nhất trong 5 khu vực nguy cơ sạt lở của xã A Lưới 1, khoảng 83 hộ trong vùng ảnh hưởng; đã khảo sát địa điểm tái định cư nhưng thiếu kinh phí.',
   src:[['Môi trường & Cuộc sống','19/12/2026','https://moitruong.net.vn/hue-nguoi-dan-vung-sat-lo-a-luoi-mong-som-duoc-tai-dinh-cu-105521.html']]},
- {id:'TIN-2026-005',type:'truot',kind:'su_kien',name:'Sạt taluy dương Km61+250 Quốc lộ 49',area:'Xã A Lưới 5',thon:'Quốc lộ 49, Km61+250',date:'25/11/2026',lat:16.2700,lng:107.3300,r:2000,hh:0,
+ {id:'TIN-2026-005',type:'truot',kind:'su_kien',name:'Sạt taluy dương Km61+250 Quốc lộ 49',area:'Xã A Lưới 5',thon:'Quốc lộ 49, Km61+250',date:'25/11/2026',lat:16.2986,lng:107.3187,r:1500,hh:0,loc:'Nội suy theo lý trình Km61+250 trên tim tuyến QL49 (OpenStreetMap), sai số ~1,5 km',
   sum:'Mưa lớn chiều 25/11 làm hơn 400 m³ đất đá từ taluy dương tràn xuống mặt đường, tắc giao thông gần một ngày đêm; đã thông tuyến chiều 26/11 nhưng nguy cơ sạt tiếp vẫn cao.',
   src:[['VietnamPlus/TTXVN','25/11/2026','https://www.vietnamplus.vn/hue-sat-lo-gay-tac-duong-tren-quoc-lo-49-qua-xa-a-luoi-5-post1150506.vnp'],['Tiền Phong','26/11/2026','https://tienphong.vn/quoc-lo-49-thong-tuyen-hoan-toan-sau-gan-mot-ngay-dem-bi-ach-tac-do-sat-lo-post1897799.tpo'],['Tuổi Trẻ','26/11/2026','https://tuoitre.vn/thong-xe.html']]},
  {id:'TIN-2026-006',type:'truot',kind:'su_kien',name:'Nhiều điểm sạt lở Tỉnh lộ 74 (Nam Đông – A Lưới)',area:'Tuyến Nam Đông – A Lưới 4',thon:'Tỉnh lộ 74, Km12–Km44',date:'09 và 11/2026',lat:16.1400,lng:107.5200,r:8000,hh:0,
@@ -318,7 +318,7 @@ const nPop=n=>`<div class="pp"><div class="note">${esc(n.id)} · tin báo chí, 
  <div class="row"><span>Loại</span><b>${esc(TYPES[n.type])}${n.kind==='nguy_co'?' (điểm nguy cơ)':''}</b></div>
  <div class="row"><span>Thời gian</span><b>${esc(n.date)}</b></div>
  <div class="row"><span>Hộ ảnh hưởng</span><b>${n.hh==null?'Báo chưa nêu':n.hh}</b></div>
- <div class="row"><span>Vị trí</span><b>Ước tính theo địa danh, sai số ~${(n.r/1000).toLocaleString('vi-VN')} km</b></div>
+ <div class="row"><span>Vị trí</span><b>${n.loc?esc(n.loc):`Ước tính theo địa danh, sai số ~${(n.r/1000).toLocaleString('vi-VN')} km`}</b></div>
  <div class="row"><span>Trạng thái</span><b class="wait">${n.link?'Đã gắn với '+esc(n.link)+' – chờ đo GPS':'Chờ kiểm tra thực địa'}</b></div>
  <p class="nsum">${esc(n.sum)}</p>
  <div class="nsrc"><b>Nguồn tin (${n.src.length})</b>${n.src.map(([b,d,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(b)} · ${esc(d)}</a>`).join('')}</div>
