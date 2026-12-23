@@ -26,10 +26,10 @@ button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid va
 <style>
 .app{display:grid;grid-template-rows:auto auto 1fr;height:100%}
 .warn{background:#ffd84d;color:#2a1d00;font-size:13px;padding:4px max(16px,3vw);line-height:1.35}
-header{background:var(--earth);color:#fff;padding:10px max(16px,3vw);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 28px;border-bottom:4px solid var(--acc)}
+header{background:var(--earth);color:#fff;padding:10px max(16px,3vw);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 24px;border-bottom:4px solid var(--acc)}
 header h1{font-size:clamp(20px,2.4vw,28px);font-weight:700}
 header p{margin:2px 0 0;color:#e9cdb8;font-size:14px}
-.stats{display:flex;flex-wrap:wrap;gap:6px 22px}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px}
 .stat b{display:block;font-size:clamp(20px,2.2vw,26px);line-height:1.05}
 .stat span{font-size:13px;color:#e9cdb8;white-space:nowrap}
 .stat.hot b{color:#ffb38a}
@@ -68,10 +68,17 @@ legend{font-weight:600;font-size:14px;margin-bottom:4px}
 .leaflet-popup-content{font:14px/1.45 "Be Vietnam Pro",system-ui,sans-serif;margin:12px 14px;min-width:260px}
 .pp h3{font-size:16px;margin:2px 0 6px}
 .pp .row{display:flex;justify-content:space-between;gap:10px;font-size:13px;border-top:1px solid #0001;padding:3px 0}
+.pp .row span{flex:none}.pp .row b{text-align:right;min-width:0;overflow-wrap:anywhere}
 .pp .act{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .pp .act button,.pp .act a{min-height:36px;padding:0 10px;font-size:13px}
 .pp + .pp{margin-top:12px;padding-top:10px;border-top:2px solid #0002}
 .sample{font-size:13px;color:var(--mute);margin:0}
+.nsym{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px dashed #8a4b1f;background:#fffdf8;margin-right:6px;vertical-align:-1px;flex:none}
+.lh{font-size:14px;margin:14px 0 2px;color:var(--mute);font-weight:600}
+.ncard{border-style:dashed}
+.nsum{font-size:13px;line-height:1.45;margin:8px 0}
+.nsrc{display:flex;flex-direction:column;gap:3px;font-size:13px;margin-bottom:6px}.nsrc a{color:#1f6fa8}
+.wait{color:#b45309}
 .tabs{display:flex;gap:4px;margin:4px 0 6px;border-bottom:1px solid #0002}
 .tabs button{min-height:34px;padding:0 10px;font-size:13px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none}
 .tabs button[aria-selected=true]{border-bottom-color:var(--clay);font-weight:600}
@@ -162,8 +169,51 @@ table.info td{padding:7px 0;border-bottom:1px solid var(--line)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 {
-const TYPES={truot:'Trượt lở đất',nut:'Nứt đất (dấu hiệu trượt)',dado:'Lở đá, đá lăn',xoi:'Xói lở bờ sông, suối'};
-const PREF={truot:'TLD',nut:'TLD',dado:'LDA',xoi:'XLS'};
+const TYPES={truot:'Trượt lở đất',nut:'Nứt đất (dấu hiệu trượt)',dado:'Lở đá, đá lăn',xoi:'Xói lở bờ sông, suối',bien:'Xói lở bờ biển'};
+const TCOL={truot:'#8a4b1f',nut:'#8a4b1f',dado:'#5c5148',xoi:'#1f6fa8',bien:'#13807a'};
+const PREF={truot:'TLD',nut:'TLD',dado:'LDA',xoi:'XLS',bien:'XLB'};
+const NEWS=[
+ {id:'TIN-2026-001',type:'truot',kind:'su_kien',name:'Sạt trượt sân nhà dân, thôn A Đớt',area:'Xã A Lưới 4',thon:'Thôn A Đớt',date:'Giữa 09/2026',lat:16.1182,lng:107.3615,r:1500,hh:35,link:'TLD-HUE-0001',
+  sum:'Sau đợt mưa kéo dài giữa tháng 9/2026, đất trước sân một hộ dân bị trượt thành từng mảng, kéo theo cả mảng bê tông xuống sát nhà phía dưới; vết nứt xuất hiện trở lại sau khi trám xi măng. Thôn có khoảng 35 hộ nằm trong khu vực sạt lở các mùa mưa 2025–2026.',
+  src:[['Công an Nhân dân','18/12/2026','https://cand.vn/sat-lo-de-doa-hang-tram-nguoi-dan-vung-nui-a-luoi-post830820.html'],['VietnamPlus','14/12/2026','https://www.vietnamplus.vn/hue-nguy-co-sat-lo-rinh-rap-nguoi-dan-vung-cao-a-luoi-mong-som-an-cu-post1154556.vnp'],['HTV – 60 Giây','15/12/2026','https://www.vietnam.vn/hue-thap-thom-duoi-nhung-suon-doi-sat-lo-60-giay-trua-ngay-15-12-2026']]},
+ {id:'TIN-2026-002',type:'truot',kind:'su_kien',name:'Điểm sạt lở gần nhà dân, thôn Ka Vin',area:'Xã A Lưới 4',thon:'Thôn Ka Vin',date:'Mùa mưa 2026',lat:16.1320,lng:107.3480,r:2000,hh:null,
+  sum:'Ảnh phóng sự ghi nhận một điểm sạt lở đất ngay gần nhà dân ở thôn Ka Vin; bài báo chưa nêu quy mô và số hộ bị ảnh hưởng.',
+  src:[['Công an Nhân dân','18/12/2026','https://cand.vn/sat-lo-de-doa-hang-tram-nguoi-dan-vung-nui-a-luoi-post830820.html']]},
+ {id:'TIN-2026-003',type:'truot',kind:'nguy_co',name:'Khu dân cư dưới đồi dốc, thôn A Ka',area:'Xã A Lưới 4',thon:'Thôn A Ka',date:'Rà soát 12/2026',lat:16.1450,lng:107.3700,r:2000,hh:20,
+  sum:'Địa phương xếp vào vùng nguy cơ sạt lở đất và lũ quét: khu dân cư sát đồi dốc đứng, đường đi giữa sườn đồi; có thể ảnh hưởng 15–20 hộ. Đây là điểm nguy cơ, chưa phải sự kiện đã xảy ra.',
+  src:[['VietnamPlus','14/12/2026','https://www.vietnamplus.vn/hue-nguy-co-sat-lo-rinh-rap-nguoi-dan-vung-cao-a-luoi-mong-som-an-cu-post1154556.vnp']]},
+ {id:'TIN-2026-004',type:'truot',kind:'nguy_co',name:'Khu vực Tru Pỉ, thôn Hồng Thủy 1',area:'Xã A Lưới 1',thon:'Thôn Hồng Thủy 1',date:'Rà soát 12/2026',lat:16.3300,lng:107.1400,r:3000,hh:83,
+  sum:'Khu vực nguy hiểm nhất trong 5 khu vực nguy cơ sạt lở của xã A Lưới 1, khoảng 83 hộ trong vùng ảnh hưởng; đã khảo sát địa điểm tái định cư nhưng thiếu kinh phí.',
+  src:[['Môi trường & Cuộc sống','19/12/2026','https://moitruong.net.vn/hue-nguoi-dan-vung-sat-lo-a-luoi-mong-som-duoc-tai-dinh-cu-105521.html']]},
+ {id:'TIN-2026-005',type:'truot',kind:'su_kien',name:'Sạt taluy dương Km61+250 Quốc lộ 49',area:'Xã A Lưới 5',thon:'Quốc lộ 49, Km61+250',date:'25/11/2026',lat:16.2700,lng:107.3300,r:2000,hh:0,
+  sum:'Mưa lớn chiều 25/11 làm hơn 400 m³ đất đá từ taluy dương tràn xuống mặt đường, tắc giao thông gần một ngày đêm; đã thông tuyến chiều 26/11 nhưng nguy cơ sạt tiếp vẫn cao.',
+  src:[['VietnamPlus/TTXVN','25/11/2026','https://www.vietnamplus.vn/hue-sat-lo-gay-tac-duong-tren-quoc-lo-49-qua-xa-a-luoi-5-post1150506.vnp'],['Tiền Phong','26/11/2026','https://tienphong.vn/quoc-lo-49-thong-tuyen-hoan-toan-sau-gan-mot-ngay-dem-bi-ach-tac-do-sat-lo-post1897799.tpo'],['Tuổi Trẻ','26/11/2026','https://tuoitre.vn/thong-xe.html']]},
+ {id:'TIN-2026-006',type:'truot',kind:'su_kien',name:'Nhiều điểm sạt lở Tỉnh lộ 74 (Nam Đông – A Lưới)',area:'Tuyến Nam Đông – A Lưới 4',thon:'Tỉnh lộ 74, Km12–Km44',date:'09 và 11/2026',lat:16.1400,lng:107.5200,r:8000,hh:0,
+  sum:'Mưa 10–13/9/2026 gây sạt 24 vị trí taluy dương, taluy âm trên đoạn Km12–Km44; mưa tháng 11 phát sinh thêm 13 điểm sạt taluy dương. Tuyến mới đưa vào sử dụng từ cuối 7/2026. Một tin đại diện cho cả tuyến – cần khảo sát tách từng điểm.',
+  src:[['Tuổi Trẻ','17/09/2026','https://tuoitre.vn/nam-dong.html'],['CafeF/VTC News','26/11/2026','https://cafef.vn/duong-gan-500-ty-o-hue-tiep-tuc-sat-lo-sau-mua-lon-dat-da-phu-kin-mat-duong-18826112608495108.chn'],['CafeF','02/12/2026','https://cafef.vn/can-canh-duong-nui-moi-xay-475-ty-dong-o-hue-lai-sat-lo-nang-188261202105111298.chn']]},
+ {id:'TIN-2026-007',type:'truot',kind:'su_kien',name:'Sạt lở Km34+600–Km34+890 Tỉnh lộ 14B',area:'Xã Long Quảng',thon:'Tỉnh lộ 14B',date:'Xử lý 10/2026',lat:16.2300,lng:107.6400,r:2500,hh:0,
+  sum:'Điểm sạt lở dài gần 300 m trên tỉnh lộ 14B được thi công khắc phục cuối tháng 10/2026; kế hoạch hoàn thành trước 15/12/2026.',
+  src:[['VietnamPlus','10/2026','https://www.vietnamplus.vn/hue-noi-lai-cung-duong-sat-lo-tang-suc-chong-chiu-cho-ha-tang-giao-thong-post1145135.vnp'],['VOV','10/2026','https://vov.vn/xa-hoi/hue-khan-truong-xu-ly-sat-lo-bao-ve-tuyen-duong-huyet-mach-mien-nui-post1345425.vov']]},
+ {id:'TIN-2026-008',type:'xoi',kind:'su_kien',name:'Xói lở bờ sông Bồ, TDP Văn Xá 1',area:'Phường Hương Trà',thon:'Từ cầu Tứ Phú về hạ lưu',date:'14/12/2026',lat:16.5350,lng:107.4600,r:1000,hh:null,
+  sum:'Bờ sông Bồ sạt lở dài gần 1 km; nhiều đoạn lở cả hai bờ, đe dọa đất sản xuất và công trình.',
+  src:[['VietnamPlus','15/12/2026','https://www.vietnamplus.vn/hue-song-bo-sat-lo-hai-ben-bo-de-doa-dat-san-xuat-va-doi-song-nguoi-dan-post1154775.vnp']]},
+ {id:'TIN-2026-009',type:'xoi',kind:'su_kien',name:'Xói lở bờ sông Bồ, khu vực An Thuận',area:'Phường Kim Trà',thon:'Khu vực An Thuận',date:'11/2026',lat:16.5100,lng:107.4300,r:1000,hh:12,
+  sum:'Đoạn bờ sạt lở dài khoảng 800 m, lấn vào đất liền 5–7 m, đe dọa 12 hộ và tuyến đường liên thôn của khoảng 400 hộ.',
+  src:[['Môi trường & Cuộc sống','11/2026','https://moitruong.net.vn/mua-lon-gay-thiet-hai-nghiem-trong-tai-hue-sat-lo-de-doa-hang-chuc-ho-dan-104178.html']]},
+ {id:'TIN-2026-010',type:'xoi',kind:'su_kien',name:'Xói lở bờ sông Hương trước đình làng Hải Cát',area:'Thượng lưu sông Hương',thon:'Làng Hải Cát',date:'09–10/2026',lat:16.3750,lng:107.5550,r:1500,hh:null,
+  sum:'Vết sạt sâu hơn 4 m, mép lở chỉ cách nhà dân khoảng 4 m; nhiều đoạn bờ lân cận ăn sâu 40–50 m vào đất liền.',
+  src:[['VietnamPlus','09/10/2026','https://www.vietnamplus.vn/hue-sat-lo-ap-sat-di-tich-uy-hiep-khu-dan-cu-post1141065.vnp']]},
+ {id:'TIN-2026-011',type:'xoi',kind:'su_kien',name:'Xói lở bờ sông Hương gần ngã ba Tuần',area:'Phường Thủy Xuân, Kim Long',thon:'Ven sông Hương',date:'Cuối 10/2026',lat:16.3980,lng:107.5650,r:1500,hh:null,
+  sum:'Nhiều đoạn bờ bị khoét sâu, có nơi mép lở cách nhà dân chưa đầy 1 m.',
+  src:[['Công an Nhân dân','27/10/2026','https://cand.vn/nguoi-dan-co-do-hue-thap-thom-truoc-hiem-hoa-sat-lo-dat-ven-song-post826014.html']]},
+ {id:'TIN-2026-012',type:'bien',kind:'su_kien',name:'Xói lở bờ biển TDP An Hải',area:'Phường Thuận An',thon:'Tổ dân phố An Hải',date:'Đầu 11/2026',lat:16.5650,lng:107.6450,r:1000,hh:null,
+  sum:'Mưa lớn kết hợp triều cường làm đoạn bờ biển dài khoảng 100 m bị xâm thực sâu hơn 20 m vào đất liền.',
+  src:[['Báo Xây dựng','07/12/2026','https://www.vietnam.vn/mua-lu-lam-sat-lo-hon-21km-bo-song-bo-bien-o-hue']]},
+ {id:'TIN-2026-013',type:'truot',kind:'su_kien',name:'Sạt taluy dương nút giao Khe Tre (cao tốc La Sơn – Hòa Liên)',area:'Xã Khe Tre',thon:'Nút giao Khe Tre',date:'Chưa rõ ngày',lat:16.1800,lng:107.7300,r:1500,hh:0,
+  sum:'Mái taluy dương đứt gãy, đất đá và mảng bê tông treo trên mái dốc; sườn đồi xung quanh có thêm khe nứt, vệt trượt. Mới xử lý tạm cho xe qua.',
+  src:[['Tiền Phong','—','https://tienphong.vn/dat-da-be-tong-treo-lo-lung-tai-diem-sat-lo-nut-giao-cao-toc-qua-tp-hue-post1844715.tpo']]}
+];
+
 const LV={0:['Chưa phân cấp','#8a8178','#8a8178'],5:['Đặc biệt cao','#8b0f3a','#8b0f3a'],4:['Rất cao','var(--l4)','#d7261e'],3:['Cao','var(--l3)','#f08a24'],2:['Trung bình','var(--l2)','#e2b93b'],1:['Thấp','var(--l1)','#5b8fb9']};
 const P=[
  {id:'ALuoi4.TL001',area:'Xã A Lưới 4',name:'Sườn đồi sạt lở sát khu dân cư',type:'truot',level:4,lat:16.1182,lng:107.3615,demo:false,hh:200,thon:'Thôn chưa xác định – chờ khảo sát',upd:'14/12/2026',
@@ -206,8 +256,9 @@ $('stats').innerHTML=[[P.length,'điểm tai biến'],[hot,'nguy cơ cao trở l
  .map(([n,t,h])=>`<div class="stat${h?' hot':''}"><b>${n}</b><span>${t}</span></div>`).join('');
 
 /* filters */
-$('ftype').insertAdjacentHTML('beforeend',Object.entries(TYPES).map(([k,v])=>`<label class="chk"><input type="checkbox" id="t-${k}" data-t="${k}" checked>${v}<span class="cnt">${P.filter(p=>p.type===k).length}</span></label>`).join(''));
+$('ftype').insertAdjacentHTML('beforeend',Object.entries(TYPES).map(([k,v])=>`<label class="chk"><input type="checkbox" id="t-${k}" data-t="${k}" checked>${v}<span class="cnt">${P.filter(p=>p.type===k).length+NEWS.filter(n=>n.type===k).length}</span></label>`).join(''));
 $('fsrc').insertAdjacentHTML('beforeend',Object.entries(SRC).map(([k,v])=>`<label class="chk"><input type="checkbox" id="s-${k}" data-s="${k}" checked>${v}<span class="cnt">${P.filter(p=>srcOf(p)===k).length}</span></label>`).join(''));
+$('fsrc').insertAdjacentHTML('beforeend',`<label class="chk"><input type="checkbox" id="s-tin" checked><span class="nsym"></span>Tin báo chí – chưa xác minh<span class="cnt">${NEWS.length}</span></label>`);
 $('flevel').insertAdjacentHTML('beforeend',[5,4,3,2,1,0].map(l=>`<label class="chk"><input type="checkbox" id="l-${l}" data-l="${l}" checked><span class="dot" style="background:${LV[l][1]}"></span>${LV[l][0]}<span class="cnt">${P.filter(p=>p.level===l).length}</span></label>`).join(''));
 
 /* map */
@@ -247,6 +298,23 @@ const popHtml=items=>items.map(p=>`<div class="pp"><div class="note">${esc(p.id)
  <div class="row"><span>Cập nhật</span><b>${esc(p.upd)}</b></div></div>
  <div class="pane" data-pane="a" hidden>${gal(p)}</div>
  <div class="act"><button class="pri" data-go="${hashOf(p.id)}">Chi tiết</button><a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}" target="_blank" rel="noopener">Chỉ đường</a><button data-zoom="${hashOf(p.id)}">Phóng tới</button></div></div>`).join('');
+const nIcon=n=>`<svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="12" fill="#fffdf8" fill-opacity=".92" stroke="${TCOL[n.type]}" stroke-width="3" stroke-dasharray="5 3"/><text x="17" y="22" text-anchor="middle" font-size="14" font-weight="800" fill="${TCOL[n.type]}">${n.kind==='nguy_co'?'!':'?'}</text></svg>`;
+const nPop=n=>`<div class="pp"><div class="note">${esc(n.id)} · tin báo chí, chưa xác minh</div><h3>${esc(n.name)}</h3>
+ <div class="row"><span>Địa bàn</span><b>${esc(n.area)} – ${esc(n.thon)}</b></div>
+ <div class="row"><span>Loại</span><b>${esc(TYPES[n.type])}${n.kind==='nguy_co'?' (điểm nguy cơ)':''}</b></div>
+ <div class="row"><span>Thời gian</span><b>${esc(n.date)}</b></div>
+ <div class="row"><span>Hộ ảnh hưởng</span><b>${n.hh==null?'Báo chưa nêu':n.hh}</b></div>
+ <div class="row"><span>Vị trí</span><b>Ước tính theo địa danh, sai số ~${(n.r/1000).toLocaleString('vi-VN')} km</b></div>
+ <div class="row"><span>Trạng thái</span><b class="wait">${n.link?'Đã gắn với '+esc(n.link)+' – chờ đo GPS':'Chờ kiểm tra thực địa'}</b></div>
+ <p class="nsum">${esc(n.sum)}</p>
+ <div class="nsrc"><b>Nguồn tin (${n.src.length})</b>${n.src.map(([b,d,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(b)} · ${esc(d)}</a>`).join('')}</div>
+ <div class="act">${n.link?`<button class="pri" data-go="${esc(n.link)}">Xem ${esc(n.link)}</button>`:''}<a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${n.lat},${n.lng}" target="_blank" rel="noopener">Chỉ đường</a></div></div>`;
+const nLayer=L.layerGroup().addTo(map),nMk={};let nCirc=null;
+const nVis=()=>{if(!$('s-tin').checked)return[];const q=$('q').value.trim().toLowerCase();const ts=[...document.querySelectorAll('[data-t]')].filter(e=>e.checked).map(e=>e.dataset.t);
+ return NEWS.filter(n=>ts.includes(n.type)&&(!q||(n.id+' '+n.name+' '+n.area+' '+n.thon).toLowerCase().includes(q)))};
+const drawNews=()=>{nLayer.clearLayers();nVis().forEach(n=>{const m=L.marker([n.lat,n.lng],{icon:L.divIcon({html:nIcon(n),className:'',iconSize:[34,34],iconAnchor:[17,17],popupAnchor:[0,-12]}),title:n.id,keyboard:true,zIndexOffset:-100}).bindPopup(nPop(n),{maxWidth:340,minWidth:300});
+ m.on('popupopen',()=>{nCirc&&map.removeLayer(nCirc);nCirc=L.circle([n.lat,n.lng],{radius:n.r,color:TCOL[n.type],weight:1.5,dashArray:'4 4',fillOpacity:.06,interactive:false}).addTo(map)});
+ m.on('popupclose',()=>{nCirc&&map.removeLayer(nCirc);nCirc=null});nMk[n.id]=m;nLayer.addLayer(m)})};
 const layer=L.layerGroup().addTo(map);
 const markers={};
 const visible=()=>{
@@ -264,13 +332,16 @@ const draw=()=>{
   const m=L.marker([g[0].lat,g[0].lng],{icon:L.divIcon({html:pie(g),className:'',iconSize:[40,40],iconAnchor:[20,20],popupAnchor:[0,-14]}),title:g.map(p=>p.id).join(', '),keyboard:true}).bindPopup(popHtml(g),{maxWidth:330,minWidth:300});
   g.forEach(p=>markers[p.id]=m);layer.addLayer(m);
  });
- $('list').innerHTML=vis.length?vis.map(p=>`<button class="card" data-pick="${esc(p.id)}"><div class="code">${esc(p.id)}</div><div class="nm">${esc(p.name)}</div><div class="meta"><span class="dot" style="background:${LV[p.level][1]}"></span>${LV[p.level][0]} · ${esc(TYPES[p.type])} · ${esc(p.area)}${p.demo?'<span class="demo">mẫu</span>':''}</div></button>`).join(''):'<p class="note">Không có điểm nào khớp bộ lọc.</p>';
+ drawNews();const nv=nVis();
+ const ncards=nv.length?`<h3 class="lh">Tin báo chí – chưa xác minh (${nv.length})</h3>`+nv.map(n=>`<button class="card ncard" data-npick="${esc(n.id)}"><div class="code">${esc(n.id)}</div><div class="nm">${esc(n.name)}</div><div class="meta"><span class="nsym" style="border-color:${TCOL[n.type]}"></span>${esc(n.date)} · ${esc(n.area)}<span class="demo">chờ xác minh</span></div></button>`).join(''):'';
+ $('list').innerHTML=(vis.length?vis.map(p=>`<button class="card" data-pick="${esc(p.id)}"><div class="code">${esc(p.id)}</div><div class="nm">${esc(p.name)}</div><div class="meta"><span class="dot" style="background:${LV[p.level][1]}"></span>${LV[p.level][0]} · ${esc(TYPES[p.type])} · ${esc(p.area)}${p.demo?'<span class="demo">mẫu</span>':''}</div></button>`).join(''):'<p class="note">Không có điểm nào khớp bộ lọc.</p>')+ncards;
 };
-document.querySelectorAll('#fsrc input,#ftype input,#flevel input').forEach(e=>e.addEventListener('change',draw));
+document.querySelectorAll('#fsrc input,#ftype input,#flevel input,#s-tin').forEach(e=>e.addEventListener('change',draw));
 $('q').addEventListener('input',draw);
 const zoomTo=p=>{location.hash='';map.setView([p.lat,p.lng],17);setTimeout(()=>markers[p.id]&&markers[p.id].openPopup(),250)};
 document.addEventListener('click',e=>{
  const pick=e.target.closest('[data-pick]');if(pick){const p=P.find(x=>x.id===pick.dataset.pick);if(p){map.setView([p.lat,p.lng],16);markers[p.id]&&markers[p.id].openPopup();if(innerWidth<=760)document.querySelector('.mapwrap').scrollIntoView({behavior:'smooth'})}return}
+ const np=e.target.closest('[data-npick]');if(np){const n=NEWS.find(x=>x.id===np.dataset.npick);if(n){map.setView([n.lat,n.lng],13);setTimeout(()=>nMk[n.id]&&nMk[n.id].openPopup(),200);if(innerWidth<=760)document.querySelector('.mapwrap').scrollIntoView({behavior:'smooth'})}return}
  const tb=e.target.closest('[data-tab]');if(tb){const pp=tb.closest('.pp');pp.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b===tb));pp.querySelectorAll('[data-pane]').forEach(x=>x.hidden=x.dataset.pane!==tb.dataset.tab);return}
  const lb=e.target.closest('[data-lb]');if(lb){openLb(lb.dataset.lb,+lb.dataset.i);return}
  if(e.target.closest('#lbx')||e.target.id==='lb'){closeLb();return}
