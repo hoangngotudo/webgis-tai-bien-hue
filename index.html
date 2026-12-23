@@ -79,6 +79,14 @@ legend{font-weight:600;font-size:14px;margin-bottom:4px}
 .nsum{font-size:13px;line-height:1.45;margin:8px 0}
 .nsrc{display:flex;flex-direction:column;gap:3px;font-size:13px;margin-bottom:6px}.nsrc a{color:#1f6fa8}
 .wait{color:#b45309}
+.days{display:flex;gap:4px;margin:6px 0}
+.days button{flex:1;min-height:34px;padding:0 2px;font-size:13px;border-radius:8px}
+.days button[aria-pressed=true]{background:var(--clay);color:#fff;border-color:var(--clay);font-weight:600}
+.ilg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;margin:4px 0 6px}.ilg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px}
+.ige5{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:6px 0}
+.ige5 div{display:flex;flex-direction:column;align-items:stretch;text-align:center;font-size:12px;border-radius:6px;padding:2px}
+.ige5 div.on{outline:2px solid var(--clay)}
+.ige5 b{font-size:11px;border-radius:4px;padding:3px 1px;line-height:1.2}
 .tabs{display:flex;gap:4px;margin:4px 0 6px;border-bottom:1px solid #0002}
 .tabs button{min-height:34px;padding:0 10px;font-size:13px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none}
 .tabs button[aria-selected=true]{border-bottom-color:var(--clay);font-weight:600}
@@ -112,6 +120,12 @@ legend{font-weight:600;font-size:14px;margin-bottom:4px}
     <fieldset id="fsrc"><legend>Nguồn dữ liệu</legend></fieldset>
     <fieldset id="ftype"><legend>Loại tai biến</legend></fieldset>
     <fieldset id="flevel"><legend>Cấp nguy cơ</legend></fieldset>
+    <fieldset id="fige"><legend>Dự báo nguy cơ trượt lở 5 ngày (lớp mô hình)</legend>
+     <label class="chk"><input type="checkbox" id="ige-on" checked>Hiện dự báo cho 14 xã của Huế</label>
+     <div class="days" id="ige-days" role="group" aria-label="Chọn ngày dự báo"></div>
+     <div class="ilg" id="ige-lg"></div>
+     <p class="sample">Bản chụp bản tin phát hành <b>22:17 ngày 23/12/2026</b> của Cổng thông tin Trượt lở – Viện Địa công nghệ và Môi trường (<a href="https://truotlo.com/" target="_blank" rel="noopener">truotlo.com</a>). Không tự cập nhật; thang cấp của nguồn này khác thang cấp nguy cơ của các điểm trên bản đồ. Không thay thế bản tin chính thức.</p>
+    </fieldset>
     <fieldset class="rain"><legend>Ngưỡng mưa A Lin – Rào Trăng</legend>
       <div class="rrow"><label for="rn">Số ngày mưa</label><input type="number" id="rn" min="1" max="15" value="3"></div>
       <div class="rrow"><label for="rmm">Mưa tích lũy (mm)</label><input type="number" id="rmm" min="0" step="10" value="250"></div>
@@ -315,6 +329,24 @@ const nVis=()=>{if(!$('s-tin').checked)return[];const q=$('q').value.trim().toLo
 const drawNews=()=>{nLayer.clearLayers();nVis().forEach(n=>{const m=L.marker([n.lat,n.lng],{icon:L.divIcon({html:nIcon(n),className:'',iconSize:[34,34],iconAnchor:[17,17],popupAnchor:[0,-12]}),title:n.id,keyboard:true,zIndexOffset:-100}).bindPopup(nPop(n),{maxWidth:340,minWidth:300});
  m.on('popupopen',()=>{nCirc&&map.removeLayer(nCirc);nCirc=L.circle([n.lat,n.lng],{radius:n.r,color:TCOL[n.type],weight:1.5,dashArray:'4 4',fillOpacity:.06,interactive:false}).addTo(map)});
  m.on('popupclose',()=>{nCirc&&map.removeLayer(nCirc);nCirc=null});nMk[n.id]=m;nLayer.addLayer(m)})};
+/* IGE forecast snapshot */
+const IGE={issued:'22:17 23/12/2026',days:['23/12','24/12','25/12','26/12','27/12'],
+ lv:{0:['Không có','#CBD5E1'],1:['Rất thấp','#45EA33'],2:['Thấp','#1317EB'],3:['Trung bình','#F0DA0E'],4:['Cao','#D42020'],5:['Rất cao','#9B0AAB']},
+ x:[['Phường Phong Điền',16.4804,107.2452,'00242'],['Phường Hóa Châu',16.5353,107.5634,'00110'],['Xã Hưng Lộc',16.3068,107.7149,'00152'],['Xã A Lưới 1',16.3397,107.1674,'00110'],
+ ['Xã Lộc An',16.273,107.794,'00255'],['Xã Phú Lộc',16.259,107.885,'00255'],['Xã A Lưới 5',16.199,107.454,'00232'],['Xã A Lưới 2',16.254,107.203,'00110'],['Xã Chân Mây – Lăng Cô',16.262,107.991,'00142'],
+ ['Xã A Lưới 3',16.209,107.244,'00232'],['Xã Khe Tre',16.143,107.783,'00152'],['Xã A Lưới 4',16.154,107.336,'00122'],['Xã Long Quảng',16.095,107.592,'00142'],['Xã Nam Đông',16.108,107.697,'00142']]};
+let igeDay=0;const igeLayer=L.layerGroup().addTo(map);
+$('ige-days').innerHTML=IGE.days.map((d,i)=>`<button data-day="${i}" aria-pressed="${i===igeDay}">${d}</button>`).join('');
+$('ige-lg').innerHTML=[5,4,3,2,1,0].map(l=>`<span><i style="background:${IGE.lv[l][1]}"></i>${IGE.lv[l][0]}</span>`).join('');
+const igePop=([n,la,lo,c])=>`<div class="pp"><div class="note">Dự báo nguy cơ trượt lở · lớp mô hình</div><h3>${esc(n)}</h3>
+ <div class="ige5">${[...c].map((v,i)=>`<div${i===igeDay?' class="on"':''}><span>${IGE.days[i]}</span><b style="background:${IGE.lv[v][1]};color:${v==3||v==1||v==0?'#222':'#fff'}">${IGE.lv[v][0]}</b></div>`).join('')}</div>
+ <p class="nsum">Cấp cao nhất trong 5 ngày: <b>${IGE.lv[Math.max(...[...c].map(Number))][0]}</b>. Vị trí là tâm xã, không phải vị trí điểm trượt.</p>
+ <p class="note">Nguồn: Cổng thông tin Trượt lở – Viện Địa công nghệ và Môi trường (truotlo.com), bản tin phát hành ${IGE.issued}. Bản chụp, không tự cập nhật. Không thay thế bản tin chính thức của cơ quan nhà nước.</p></div>`;
+const drawIge=()=>{igeLayer.clearLayers();if(!$('ige-on').checked)return;
+ IGE.x.forEach(x=>{const v=+x[3][igeDay],col=IGE.lv[v][1];
+  igeLayer.addLayer(L.circle([x[1],x[2]],{radius:v?3500:1800,color:col,weight:2,fillColor:col,fillOpacity:v?.28:.15}).bindTooltip(`${x[0]}: ${IGE.lv[v][0]} (${IGE.days[igeDay]})`,{sticky:true}).bindPopup(()=>igePop(x),{maxWidth:340,minWidth:300}))})};
+$('ige-days').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;igeDay=+b.dataset.day;document.querySelectorAll('#ige-days button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawIge()});
+$('ige-on').addEventListener('change',drawIge);drawIge();
 const layer=L.layerGroup().addTo(map);
 const markers={};
 const visible=()=>{
